@@ -1,5 +1,7 @@
 use anyhow::{Result, bail};
 
+mod day01;
+use day01::DAY1;
 // « add day import »
 
 pub struct Day {
@@ -9,6 +11,7 @@ pub struct Day {
 
 pub fn get_day(day: usize) -> Result<Day> {
     match day {
+        1 => Ok(DAY1),
         // « add day match »
         _ => bail!("No implementation yet for day {}", day),
     }
