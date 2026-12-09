@@ -1,5 +1,6 @@
 use crate::days::Day;
-use crate::util::geometry::{Grid, Point};
+use crate::util::geometry::Point;
+use crate::util::readonly_grid::ReadonlyGrid;
 use anyhow::{Error, Result, bail};
 use std::str::FromStr;
 
@@ -24,25 +25,30 @@ enum Tile {
     Tree,
 }
 
-type Forest = Grid<Tile>;
+type Forest = ReadonlyGrid<Tile>;
 
 impl Forest {
-    fn count_squares(&self) -> usize {
-        self.points()
-            .iter()
-            .map(|&p| self.count_squares_from(p, false))
-            .sum()
+    pub fn count_squares(&self) -> usize {
+        self.count_squares_impl(false)
     }
 
-    fn count_squares_with_rotation(&self) -> usize {
-        self.points()
-            .iter()
-            .map(|&p| self.count_squares_from(p, true))
+    pub fn count_squares_with_rotation(&self) -> usize {
+        self.count_squares_impl(true)
+    }
+
+    fn count_squares_impl(&self, allow_rotations: bool) -> usize {
+        self.bounds
+            .x()
+            .flat_map(|x| {
+                self.bounds
+                    .y()
+                    .map(move |y| self.count_squares_from((x, y).into(), allow_rotations))
+            })
             .sum()
     }
 
     fn count_squares_from(&self, top_left: Point, allow_rotations: bool) -> usize {
-        if self.get(&top_left) != Some(Tile::Tree) {
+        if self.get(top_left) != Some(&Tile::Tree) {
             return 0;
         }
 
@@ -65,9 +71,9 @@ impl Forest {
 
     /// Check if the given start (assumed to be a tree) with the given offsets, makes a square of trees
     fn makes_square_of_trees(&self, start: Point, dx: isize, dy: isize) -> bool {
-        self.get(&(start + (dx - dy, dx + dy))) == Some(Tile::Tree)
-            && self.get(&(start + (dx, dy))) == Some(Tile::Tree)
-            && self.get(&(start + (-dy, dx))) == Some(Tile::Tree)
+        self.get(start + (dx - dy, dx + dy)) == Some(&Tile::Tree)
+            && self.get(start + (dx, dy)) == Some(&Tile::Tree)
+            && self.get(start + (-dy, dx)) == Some(&Tile::Tree)
     }
 }
 

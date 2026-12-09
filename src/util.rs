@@ -4,6 +4,8 @@
 pub mod collection;
 pub mod create_day;
 pub mod geometry;
+pub mod grid;
 pub mod input;
 pub mod number;
 pub mod parser;
+pub mod readonly_grid;
